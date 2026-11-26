@@ -41,7 +41,7 @@ const themes: Record<string, { bg: string; fg: string }> = {
   '/clients/qf.webp': { bg: '#f2f1ef', fg: '#e9010c' },
   '/clients/higgx.webp': { bg: '#f6f1e8', fg: '#d9590b' },
   '/clients/grao.webp': { bg: '#f5efe1', fg: '#790d16' },
-  '/clients/mapa.webp': { bg: '#d9ebd5', fg: '#2e6c50' },
+  '/clients/mapa.webp': { bg: '#f1efe6', fg: '#2f6b4f' },
   '/clients/prisma.webp': { bg: '#070609', fg: '#c37ff7' },
   '/clients/jean.webp': { bg: '#fffceb', fg: '#8c6937' },
   '/clients/vrf.webp': { bg: '#010a6a', fg: '#8fd0ff' },
