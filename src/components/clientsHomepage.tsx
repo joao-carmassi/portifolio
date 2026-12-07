@@ -97,8 +97,8 @@ const damp = (t: number, frames: number) => 1 - Math.pow(1 - t, frames);
 const DRAG_THRESHOLD = 6;
 const DRAG_SPEED = 1.6;
 const FLING = 14;
-/** page scroll the strip has to see before an open project closes */
-const CLOSE_ON_SCROLL = 80;
+/** share of the stage on screen past which the project opens, and below which it closes */
+const HALF = 0.5;
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -405,8 +405,19 @@ const Clients = ({
   const dragged = useRef(false);
   /** until then the page is still gliding into place and its scroll can't close */
   const settle = useRef(0);
+  /** opened by the scroll: the page is already there, and pulling it back
+   *  would fight a visitor still scrolling */
+  const auto = useRef(false);
+  /** off once the visitor closes a project themselves, back on when they open one */
+  const autoOpen = useRef(true);
+  /** what the scroll opens: the first project, then whichever was open last */
+  const last = useRef(0);
 
-  const close = () => setActive(null);
+  /** by the visitor's hand, so the scroll stops opening it for them */
+  const close = () => {
+    autoOpen.current = false;
+    setActive(null);
+  };
   /** the open project steps to its neighbour along the strip */
   const go = (d: number) =>
     setActive((a) => (a === null ? a : mod(a + d, slices.length)));
@@ -426,13 +437,17 @@ const Clients = ({
   // open: the strip glides the chosen slice to the middle while it grows
   useEffect(() => {
     if (active !== null) {
+      last.current = active;
       if (s.active === null) {
         gsap.killTweensOf(s, 'focus');
         s.focus = active;
         // the stage fills the screen, so the title and the text both show
-        const top = stage.current!.getBoundingClientRect().top + scrollY;
-        dispatchEvent(new CustomEvent('nav:scrollto', { detail: top }));
-        settle.current = performance.now() + 1200;
+        if (!auto.current) {
+          const top = stage.current!.getBoundingClientRect().top + scrollY;
+          dispatchEvent(new CustomEvent('nav:scrollto', { detail: top }));
+          settle.current = performance.now() + 1200;
+        }
+        auto.current = false;
       } else {
         // already open: the open place slides over to the next project
         gsap.to(s, {
@@ -466,7 +481,7 @@ const Clients = ({
 
   useEffect(() => {
     if (active === null) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [active]);
@@ -538,26 +553,26 @@ const Clients = ({
     cache.current = [];
     const count = slices.length;
     let lastY = scrollY;
-    let scrolled = 0;
     const frame = () => {
       const N = L.current;
       const w = N.slice.w + N.slice.gap;
       const dt = gsap.ticker.deltaRatio(60);
       const still = reduced();
       // the page scroll pushes the strip like the original's wheel, but the
-      // other way: scrolling down sends the slices to the right. With a
-      // project open it closes it instead
+      // other way: scrolling down sends the slices to the right. A project
+      // opens once half the stage is on screen (a nav jump lands past that
+      // too) and closes once half of it is gone
       const dy = scrollY - lastY;
       lastY = scrollY;
+      const r = el.getBoundingClientRect();
+      const seen = (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
       if (activeRef.current === null) {
         s.target -= dy / w;
-        scrolled = 0;
-      } else if (performance.now() < settle.current) {
-        scrolled = 0;
-      } else if (Math.abs((scrolled += dy)) > CLOSE_ON_SCROLL) {
-        scrolled = 0;
-        setActive(null);
-      }
+        if (autoOpen.current && seen >= HALF) {
+          auto.current = true;
+          setActive(last.current);
+        }
+      } else if (seen < HALF && performance.now() >= settle.current) setActive(null);
       s.current = still ? s.target : lerp(s.current, s.target, damp(0.075, dt));
       const speed = (Math.abs(s.current - s.previous) * w) / dt;
       s.previous = s.current;
@@ -727,7 +742,10 @@ const Clients = ({
                   e.stopPropagation();
                   if (dragged.current) return;
                   if (active !== null) close();
-                  else setActive(i);
+                  else {
+                    autoOpen.current = true;
+                    setActive(i);
+                  }
                 }}
                 // keyboard focus only: a press focuses the slice too, and
                 // gliding it away from under the pointer before the release

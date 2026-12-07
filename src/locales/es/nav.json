@@ -38,7 +38,8 @@
   },
   "socials": "Redes",
   "theme": {
-    "toggle": "Cambiar entre tema claro y oscuro"
+    "toggle": "Cambiar entre tema claro y oscuro",
+    "hint": "Tira para cambiar el tema"
   },
   "language": {
     "label": "Idioma",

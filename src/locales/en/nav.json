@@ -38,7 +38,8 @@
   },
   "socials": "Socials",
   "theme": {
-    "toggle": "Switch between light and dark theme"
+    "toggle": "Switch between light and dark theme",
+    "hint": "Pull to switch the theme"
   },
   "language": {
     "label": "Language",

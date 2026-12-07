@@ -2,6 +2,7 @@ import { PullCord } from 'pullcord';
 import 'pullcord/pullcord.css';
 import { useEffect, useState } from 'react';
 import type { NavCopy } from '@/i18n';
+import { HINT_DELAY, useUntilScroll } from '@/hooks/use-until-scroll';
 
 const isDark = () => document.documentElement.classList.contains('dark');
 
@@ -11,17 +12,26 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
   const [dark, setDark] = useState(false);
   // the cord falls with the hero's second beat, not on its own clock
   const [dropped, setDropped] = useState(false);
+  // the ring around the knob says it can be pulled, until the page moves or it is pulled
+  const [pulledOnce, setPulledOnce] = useState(false);
+  const still = useUntilScroll();
+  const [ready, setReady] = useState(false);
 
   useEffect(() => setDark(isDark()), []);
 
   useEffect(() => {
-    if (document.documentElement.dataset.heroStage === '2') {
+    let timer = 0;
+    const drop = () => {
       setDropped(true);
-      return;
-    }
-    const drop = () => setDropped(true);
-    addEventListener('hero:stage2', drop, { once: true });
-    return () => removeEventListener('hero:stage2', drop);
+      // the hint comes in with the hero's, after everything else
+      timer = window.setTimeout(() => setReady(true), HINT_DELAY);
+    };
+    if (document.documentElement.dataset.heroStage === '2') drop();
+    else addEventListener('hero:stage2', drop, { once: true });
+    return () => {
+      removeEventListener('hero:stage2', drop);
+      clearTimeout(timer);
+    };
   }, []);
 
   if (!dropped) return null;
@@ -41,6 +51,7 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
   };
 
   const pull = () => {
+    setPulledOnce(true);
     if (!('startViewTransition' in document) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return flip();
     }
@@ -62,7 +73,40 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
   };
 
   // PullCord doesn't forward data-cursor; the wrapper is the cursor's closest hit
+  const hint = ready && still && !pulledOnce;
+
   return (
+    <>
+    {/* the cord's own box (64px wide, knob at y 176), on the same right edge,
+        so the ring sits on the knob at rest; it can't catch the pointer */}
+    <div
+      aria-hidden
+      className={`pointer-events-none fixed top-0 right-[calc(100%-7rem)] z-30 w-16 text-white mix-blend-difference transition-opacity duration-700 lg:right-28 ${hint ? '' : 'opacity-0'}`}
+    >
+      <span className='absolute top-[154px] left-[10px] size-11 animate-pulse rounded-full border border-current' />
+      {/* origin on the knob. The text sits below the hero's nav and in towards
+          the middle of the screen, which is left of the cord from lg and right
+          of it below; a curve climbs from it and ends at 45deg on the ring */}
+      <div className='absolute top-[176px] left-8'>
+        <svg
+          width='160'
+          height='160'
+          viewBox='0 0 160 160'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='1.25'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          className='absolute top-3.5 left-[-8px] -scale-x-100 overflow-visible lg:left-[-152px] lg:scale-x-100'
+        >
+          <path d='M20 140 C20 80 94 46 134 6' />
+          <path d='M131.7 14.7 L134 6 L125.3 8.3' />
+        </svg>
+        <span className='absolute top-40 left-[132px] -translate-x-1/2 whitespace-nowrap text-xs font-bold lg:left-[-132px]'>
+          {copy.theme.hint}
+        </span>
+      </div>
+    </div>
     <div data-cursor={copy.cursor.theme}>
       <PullCord
         onPull={pull}
@@ -78,6 +122,7 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
         }
       />
     </div>
+    </>
   );
 };
 

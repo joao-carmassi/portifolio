@@ -1,11 +1,12 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Magnetic } from '@/components/ui/magnetic';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import HeroNav from '@/components/heroNav';
+import { HINT_DELAY, useUntilScroll } from '@/hooks/use-until-scroll';
 import type { HeroCopy, NavCopy } from '@/i18n';
 import type { Lang } from '@/i18n/langs';
 import type { OptimizedImage } from '@/lib/images';
@@ -42,6 +43,22 @@ const HeroHomepage = ({
 }) => {
   const frame = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
+  // the scroll hint comes last, a second after the entrance, and leaves at
+  // the first scroll
+  const [ready, setReady] = useState(false);
+  const still = useUntilScroll();
+
+  useEffect(() => {
+    let timer = 0;
+    const show = () => (timer = window.setTimeout(() => setReady(true), HINT_DELAY));
+    if (document.documentElement.dataset.heroStage === '2') show();
+    else addEventListener(STAGE_2, show, { once: true });
+    return () => {
+      removeEventListener(STAGE_2, show);
+      clearTimeout(timer);
+    };
+  }, []);
+  const hint = ready && still;
 
   useGSAP(
     () => {
@@ -287,6 +304,20 @@ const HeroHomepage = ({
             </div>
           </div>
         </div>
+
+        {/* centred, just above the coloured ground's bottom edge, from md; on
+            a phone the buttons reach that edge, and a thumb scrolls anyway */}
+        <a
+          href='#aboutMeHomepage'
+          aria-hidden={!hint || undefined}
+          tabIndex={hint ? 0 : -1}
+          className={`absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 text-sm font-bold text-foreground transition-[opacity,translate] duration-700 md:flex ${hint ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
+        >
+          <span className='grid size-8 animate-bounce place-items-center rounded-full bg-foreground text-background shadow-lg'>
+            <ArrowDown className='size-4' strokeWidth={2.5} />
+          </span>
+          {copy.scrollHint}
+        </a>
       </section>
     </div>
   );
