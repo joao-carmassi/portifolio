@@ -36,7 +36,7 @@ type ClientItem = {
 
 // each project's ground and ink, picked from its own site: the stage takes
 // them on while the project is open, as the original's page does
-const themes: Record<string, { bg: string; fg: string }> = {
+const themes: Record<string, Theme> = {
   '/clients/refugio.webp': { bg: '#221c14', fg: '#f39e1f' },
   '/clients/qf.webp': { bg: '#f2f1ef', fg: '#e9010c' },
   '/clients/higgx.webp': { bg: '#f6f1e8', fg: '#d9590b' },
@@ -46,6 +46,31 @@ const themes: Record<string, { bg: string; fg: string }> = {
   '/clients/prisma.webp': { bg: '#070609', fg: '#c37ff7' },
   '/clients/jean.webp': { bg: '#fffceb', fg: '#8c6937' },
   '/clients/vrf.webp': { bg: '#010a6a', fg: '#8fd0ff' },
+};
+
+type Theme = { bg: string; fg: string };
+
+/** the page's theme tokens painted in a project's two colours; unset without one */
+const tokensFor = (theme?: Theme): Record<string, string | undefined> => {
+  const mix = (share: number) => theme && `color-mix(in oklab, ${theme.fg} ${share}%, ${theme.bg})`;
+  return {
+    '--background': theme?.bg,
+    '--card': theme?.bg,
+    '--popover': theme?.bg,
+    '--primary-foreground': theme?.bg,
+    '--muted': mix(6),
+    '--secondary': mix(6),
+    '--accent': mix(6),
+    '--foreground': theme?.fg,
+    '--card-foreground': theme?.fg,
+    '--popover-foreground': theme?.fg,
+    '--secondary-foreground': theme?.fg,
+    '--accent-foreground': theme?.fg,
+    '--primary': theme?.fg,
+    '--muted-foreground': mix(70),
+    '--border': mix(18),
+    '--input': mix(18),
+  };
 };
 
 const getHost = (url: string): string => {
@@ -97,6 +122,11 @@ const damp = (t: number, frames: number) => 1 - Math.pow(1 - t, frames);
 const DRAG_THRESHOLD = 6;
 const DRAG_SPEED = 1.6;
 const FLING = 14;
+/** an open project steps once a drag gets this far, or flings this fast (px/ms) */
+const STEP_DRAG = 40;
+const STEP_FLING = 0.5;
+/** a swipe is one step: its trailing wheel events land inside this quiet gap */
+const STEP_WHEEL_GAP = 500;
 /** share of the stage on screen past which the project opens, and below which it closes */
 const HALF = 0.5;
 
@@ -421,6 +451,9 @@ const Clients = ({
   /** the open project steps to its neighbour along the strip */
   const go = (d: number) =>
     setActive((a) => (a === null ? a : mod(a + d, slices.length)));
+  // the drag and wheel listeners subscribe once, so they call the latest go
+  const goRef = useRef(go);
+  goRef.current = go;
 
   useGSAP(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -430,7 +463,7 @@ const Clients = ({
       ease: 'power3.out',
       stagger: 0.08,
       duration: 0.9,
-      scrollTrigger: { trigger: '#clientsHomepage', start: 'top 70%' },
+      scrollTrigger: { trigger: '#projects', start: 'top 70%' },
     });
   }, []);
 
@@ -496,25 +529,39 @@ const Clients = ({
     let t = 0;
     let v = 0;
     let travel = 0;
+    let startX = 0;
+    let stepped = false;
+    let lastWheel = 0;
     const move = (px: number) => {
       s.target += px / (L.current.slice.w + L.current.slice.gap);
     };
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      // a mouse's Shift+wheel comes as deltaY outside Chrome
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (!dx || (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY))) return;
       e.preventDefault();
-      if (activeRef.current === null) move(e.deltaX * (e.deltaMode === 1 ? 32 : 1));
+      // Lenis on window ignores defaultPrevented and scrolls a Shift+deltaY
+      e.stopPropagation();
+      if (activeRef.current === null) return move(dx * (e.deltaMode === 1 ? 32 : 1));
+      // open: the whole swipe, momentum included, steps one project
+      const now = performance.now();
+      if (now - lastWheel > STEP_WHEEL_GAP) goRef.current(Math.sign(dx));
+      lastWheel = now;
     };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      // a shaky press on a control would turn into a drag and lose its click
+      if ((e.target as Element).closest('a, [data-no-drag]')) return;
       id = e.pointerId;
-      x = e.clientX;
+      x = startX = e.clientX;
       t = performance.now();
       v = 0;
       travel = 0;
+      stepped = false;
       dragged.current = false;
     };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerId !== id || activeRef.current !== null) return;
+      if (e.pointerId !== id) return;
       const now = performance.now();
       const dx = e.clientX - x;
       travel += Math.abs(dx);
@@ -525,12 +572,21 @@ const Clients = ({
       v = dx / Math.max(1, now - t);
       x = e.clientX;
       t = now;
-      if (dragged.current) move(-dx * DRAG_SPEED);
+      if (!dragged.current) return;
+      if (activeRef.current === null) return move(-dx * DRAG_SPEED);
+      // open: one step per drag, against the pull like a carousel
+      const pulled = e.clientX - startX;
+      if (!stepped && Math.abs(pulled) > STEP_DRAG) {
+        stepped = true;
+        goRef.current(-Math.sign(pulled));
+      }
     };
     const onUp = (e: PointerEvent) => {
       if (e.pointerId !== id) return;
       id = null;
-      if (dragged.current && activeRef.current === null) move(-v * FLING * 16);
+      if (!dragged.current) return;
+      if (activeRef.current === null) move(-v * FLING * 16);
+      else if (!stepped && Math.abs(v) > STEP_FLING) goRef.current(-Math.sign(v));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('pointerdown', onDown);
@@ -666,8 +722,35 @@ const Clients = ({
   const open = active !== null ? items[active % n] : null;
   const theme = open ? themes[open.image] : undefined;
 
+  // the open project's ground and ink take over the whole page, not just the
+  // stage: the theme tokens are overridden on <html>, so every section that
+  // reads them follows (the hero keeps its own, it is .dark on purpose)
+  const themed = useRef(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!theme && !themed.current) return;
+    themed.current = !!theme;
+    const tokens = tokensFor(theme);
+    root.dataset.theming = '';
+    for (const [k, v] of Object.entries(tokens))
+      v ? root.style.setProperty(k, v) : root.style.removeProperty(k);
+    const done = setTimeout(() => delete root.dataset.theming, 900);
+    return () => clearTimeout(done);
+  }, [theme]);
+
+  // leaving the page with a project open must not leave its colours behind
+  useEffect(
+    () => () => {
+      const root = document.documentElement;
+      delete root.dataset.theming;
+      for (const k of Object.keys(tokensFor()))
+        root.style.removeProperty(k);
+    },
+    [],
+  );
+
   return (
-    <section id='clientsHomepage' className='relative'>
+    <section id='projects' className='relative'>
       <div
         ref={stage}
         onClick={() => !dragged.current && active !== null && close()}
@@ -698,6 +781,7 @@ const Clients = ({
           <button
             type='button'
             onClick={close}
+            data-no-drag
             aria-label={copy.close}
             tabIndex={open ? 0 : -1}
             className={`grid size-9 place-items-center rounded-full border border-current/30 transition-[opacity,border-color] duration-500 hover:border-current ${open ? '' : 'pointer-events-none opacity-0'}`}
@@ -715,6 +799,7 @@ const Clients = ({
               e.stopPropagation();
               go(d);
             }}
+            data-no-drag
             aria-label={d < 0 ? copy.prev : copy.next}
             tabIndex={open ? 0 : -1}
             className={`absolute top-1/2 z-20 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-current/30 bg-inherit transition-[opacity,border-color] duration-500 hover:border-current md:size-11 ${d < 0 ? 'left-1 md:left-12 lg:left-24' : 'right-1 md:right-12 lg:right-24'} ${open ? '' : 'pointer-events-none opacity-0'}`}
@@ -741,7 +826,9 @@ const Clients = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   if (dragged.current) return;
-                  if (active !== null) close();
+                  if (active === i) close();
+                  // a neighbour beside the open one steps over to it
+                  else if (active !== null) setActive(i);
                   else {
                     autoOpen.current = true;
                     setActive(i);

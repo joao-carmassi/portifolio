@@ -214,7 +214,7 @@ const HeroHomepage = ({
       <section
         ref={section}
         data-intro={intro || undefined}
-        id='heroHomepage'
+        id='hero'
         className='dark bg-black text-foreground flex-1 rounded-3xl data-intro:rounded-none p-6 md:p-12 lg:p-24 relative overflow-hidden'
       >
         <div className={`hero-bg ${intro ? 'invisible' : ''} absolute inset-0`}>
@@ -278,7 +278,7 @@ const HeroHomepage = ({
                     size='lg'
                     className='rounded-full'
                   >
-                    <a href='#aboutMeHomepage' data-cursor={copy.cursor.about}>
+                    <a href='#about' data-cursor={copy.cursor.about}>
                       {copy.button1}
                       <ArrowRight className='-rotate-45' />
                     </a>
@@ -294,7 +294,7 @@ const HeroHomepage = ({
                     size='lg'
                     className='rounded-full'
                   >
-                    <a href='#contactMeHomepage' data-cursor={copy.cursor.contact}>
+                    <a href='#contact' data-cursor={copy.cursor.contact}>
                       {copy.button2}
                       <ArrowRight className='-rotate-45' />
                     </a>
@@ -308,10 +308,10 @@ const HeroHomepage = ({
         {/* centred, just above the coloured ground's bottom edge, from md; on
             a phone the buttons reach that edge, and a thumb scrolls anyway */}
         <a
-          href='#aboutMeHomepage'
+          href='#about'
           aria-hidden={!hint || undefined}
           tabIndex={hint ? 0 : -1}
-          className={`absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 text-sm font-bold text-foreground transition-[opacity,translate] duration-700 md:flex ${hint ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
+          className={`absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 text-sm font-bold text-foreground transition-[opacity,translate] duration-700 md:flex ${hint ? '' : 'pointer-events-none translate-y-4 opacity-0'}`}
         >
           <span className='grid size-8 animate-bounce place-items-center rounded-full bg-foreground text-background shadow-lg'>
             <ArrowDown className='size-4' strokeWidth={2.5} />

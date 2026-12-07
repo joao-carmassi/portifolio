@@ -9,7 +9,7 @@ import type { FooterCopy, NavCopy } from '@/i18n';
 // the documents section starts below its own top edge, so it needs 'start'
 // where every other section reads best centred
 const scrollPosition: Record<string, 'center' | 'start' | 'end'> = {
-  documentosHomepage: 'start',
+  resume: 'start',
 };
 
 const footerData = {

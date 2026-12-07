@@ -29,7 +29,7 @@ const GithubIcon = () => (
 const cards = [
   {
     icons: [Palette, Gauge, CodeXml],
-    button: { href: '#contactMeHomepage' },
+    button: { href: '#contact' },
   },
   {
     icons: [Search, ClipboardCheck, Wrench],
@@ -213,7 +213,7 @@ const AboutMeHomepage = ({ copy }: { copy: AboutCopy }) => {
   return (
     <section
       ref={section}
-      id='aboutMeHomepage'
+      id='about'
       className='p-6 md:p-12 lg:px-24 bg-card'
     >
       {/* no max width: the section spans the same gutter as the hero frame */}

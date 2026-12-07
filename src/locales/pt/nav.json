@@ -1,31 +1,31 @@
 {
   "links": {
     "0": {
-      "href": "#aboutMeHomepage",
+      "href": "#about",
       "label": "Sobre",
       "ariaLabel": "Ir para a seção sobre mim",
       "cursor": "Me conheça"
     },
     "1": {
-      "href": "#documentosHomepage",
+      "href": "#resume",
       "label": "Currículo",
       "ariaLabel": "Ir para os documentos",
       "cursor": "Veja os documentos"
     },
     "2": {
-      "href": "#clientsHomepage",
+      "href": "#projects",
       "label": "Projetos",
       "ariaLabel": "Ir para os projetos",
       "cursor": "Veja os projetos"
     },
     "3": {
-      "href": "#techStack",
+      "href": "#stack",
       "label": "Stack",
       "ariaLabel": "Ir para a stack",
       "cursor": "O que eu uso"
     },
     "4": {
-      "href": "#contactMeHomepage",
+      "href": "#contact",
       "label": "Contato",
       "ariaLabel": "Ir para o formulário de contato",
       "cursor": "Vamos conversar"

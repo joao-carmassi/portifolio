@@ -86,12 +86,13 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
       <span className='absolute top-[154px] left-[10px] size-11 animate-pulse rounded-full border border-current' />
       {/* origin on the knob. The text sits below the hero's nav and in towards
           the middle of the screen, which is left of the cord from lg and right
-          of it below; a curve climbs from it and ends at 45deg on the ring */}
+          of it below; the arrow runs out of it and climbs beside the nav, not
+          across it, into the ring from straight below */}
       <div className='absolute top-[176px] left-8'>
         <svg
           width='160'
-          height='160'
-          viewBox='0 0 160 160'
+          height='180'
+          viewBox='0 0 160 180'
           fill='none'
           stroke='currentColor'
           strokeWidth='1.25'
@@ -99,10 +100,12 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
           strokeLinejoin='round'
           className='absolute top-3.5 left-[-8px] -scale-x-100 overflow-visible lg:left-[-152px] lg:scale-x-100'
         >
-          <path d='M20 140 C20 80 94 46 134 6' />
-          <path d='M131.7 14.7 L134 6 L125.3 8.3' />
+          {/* straight down from the ring, 46px clear of the nav's edge, and
+              only bends towards the text once it is below the nav */}
+          <path d='M20 170 C110 170 151 150 151 90 L151 14' />
+          <path d='M146.5 20 L151 14 L155.5 20' />
         </svg>
-        <span className='absolute top-40 left-[132px] -translate-x-1/2 whitespace-nowrap text-xs font-bold lg:left-[-132px]'>
+        <span className='absolute top-[184px] left-[140px] -translate-y-1/2 whitespace-nowrap text-xs font-bold lg:right-[140px] lg:left-auto'>
           {copy.theme.hint}
         </span>
       </div>

@@ -340,7 +340,7 @@ const ContactMeForm = ({ copy }: { copy: ContactCopy }) => {
   return (
     <section
       ref={section}
-      id='contactMeHomepage'
+      id='contact'
       className='relative flex min-h-svh flex-col overflow-hidden'
     >
       <div ref={inner} className='relative flex flex-1 flex-col justify-center'>

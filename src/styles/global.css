@@ -186,3 +186,15 @@
     @apply font-sans;
   }
 }
+/* while an open project's colours spread over the page (clientsHomepage.tsx),
+   every ground and ink eases with the stage's own expo.inOut. Colours only:
+   the strip writes its transforms, opacity and filters every frame, and the
+   projects section already eases its own colours */
+html[data-theming],
+html[data-theming] :not(#projects, #projects *),
+html[data-theming] :not(#projects, #projects *)::before,
+html[data-theming] :not(#projects, #projects *)::after {
+  transition-property: color, background-color, border-color, fill, stroke !important;
+  transition-duration: 900ms !important;
+  transition-timing-function: cubic-bezier(0.87, 0, 0.13, 1) !important;
+}
