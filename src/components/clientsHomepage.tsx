@@ -36,7 +36,7 @@ type ClientItem = {
 
 // each project's ground and ink, picked from its own site: the stage takes
 // them on while the project is open, as the original's page does
-const themes: Record<string, Theme> = {
+const themes: Record<string, { bg: string; fg: string }> = {
   '/clients/refugio.webp': { bg: '#221c14', fg: '#f39e1f' },
   '/clients/qf.webp': { bg: '#f2f1ef', fg: '#e9010c' },
   '/clients/higgx.webp': { bg: '#f6f1e8', fg: '#d9590b' },
@@ -46,31 +46,6 @@ const themes: Record<string, Theme> = {
   '/clients/prisma.webp': { bg: '#070609', fg: '#c37ff7' },
   '/clients/jean.webp': { bg: '#fffceb', fg: '#8c6937' },
   '/clients/vrf.webp': { bg: '#010a6a', fg: '#8fd0ff' },
-};
-
-type Theme = { bg: string; fg: string };
-
-/** the page's theme tokens painted in a project's two colours; unset without one */
-const tokensFor = (theme?: Theme): Record<string, string | undefined> => {
-  const mix = (share: number) => theme && `color-mix(in oklab, ${theme.fg} ${share}%, ${theme.bg})`;
-  return {
-    '--background': theme?.bg,
-    '--card': theme?.bg,
-    '--popover': theme?.bg,
-    '--primary-foreground': theme?.bg,
-    '--muted': mix(6),
-    '--secondary': mix(6),
-    '--accent': mix(6),
-    '--foreground': theme?.fg,
-    '--card-foreground': theme?.fg,
-    '--popover-foreground': theme?.fg,
-    '--secondary-foreground': theme?.fg,
-    '--accent-foreground': theme?.fg,
-    '--primary': theme?.fg,
-    '--muted-foreground': mix(70),
-    '--border': mix(18),
-    '--input': mix(18),
-  };
 };
 
 const getHost = (url: string): string => {
@@ -721,33 +696,6 @@ const Clients = ({
 
   const open = active !== null ? items[active % n] : null;
   const theme = open ? themes[open.image] : undefined;
-
-  // the open project's ground and ink take over the whole page, not just the
-  // stage: the theme tokens are overridden on <html>, so every section that
-  // reads them follows (the hero keeps its own, it is .dark on purpose)
-  const themed = useRef(false);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (!theme && !themed.current) return;
-    themed.current = !!theme;
-    const tokens = tokensFor(theme);
-    root.dataset.theming = '';
-    for (const [k, v] of Object.entries(tokens))
-      v ? root.style.setProperty(k, v) : root.style.removeProperty(k);
-    const done = setTimeout(() => delete root.dataset.theming, 900);
-    return () => clearTimeout(done);
-  }, [theme]);
-
-  // leaving the page with a project open must not leave its colours behind
-  useEffect(
-    () => () => {
-      const root = document.documentElement;
-      delete root.dataset.theming;
-      for (const k of Object.keys(tokensFor()))
-        root.style.removeProperty(k);
-    },
-    [],
-  );
 
   return (
     <section id='projects' className='relative'>

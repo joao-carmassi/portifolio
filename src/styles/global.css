@@ -186,15 +186,3 @@
     @apply font-sans;
   }
 }
-
-/* while an open project's colours spread over the page (clientsHomepage.tsx),
-   its two neighbours, the only sections that can share the screen with it,
-   ease along with the stage's own expo.inOut; the rest is off screen and just
-   switches. Colours only, and never page-wide: a transition on every element
-   repainted the whole page each frame and dropped the frame rate */
-html[data-theming] :is(#resume, #stack),
-html[data-theming] :is(#resume, #stack) * {
-  transition-property: color, background-color, border-color, fill, stroke !important;
-  transition-duration: 900ms !important;
-  transition-timing-function: cubic-bezier(0.87, 0, 0.13, 1) !important;
-}

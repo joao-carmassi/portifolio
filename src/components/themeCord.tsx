@@ -84,10 +84,11 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
       className={`pointer-events-none fixed top-0 right-[calc(100%-7rem)] z-30 w-16 text-white mix-blend-difference transition-opacity duration-700 lg:right-28 ${hint ? '' : 'opacity-0'}`}
     >
       <span className='absolute top-[154px] left-[10px] size-11 animate-pulse rounded-full border border-current' />
-      {/* origin on the knob. The text sits below the hero's nav and in towards
-          the middle of the screen, which is left of the cord from lg and right
-          of it below; the arrow runs out of it and climbs beside the nav, not
-          across it, into the ring from straight below */}
+      {/* origin on the knob. From lg the text sits below the hero's nav, left
+          of the cord, and the arrow climbs beside the nav, not across it, into
+          the ring from straight below. Below lg the cord hangs on the left
+          gutter with nothing beside it, so the text sits right of the ring
+          with a short arrow back to it */}
       <div className='absolute top-[176px] left-8'>
         <svg
           width='160'
@@ -98,14 +99,28 @@ const ThemeCord = ({ copy }: { copy: NavCopy }) => {
           strokeWidth='1.25'
           strokeLinecap='round'
           strokeLinejoin='round'
-          className='absolute top-3.5 left-[-8px] -scale-x-100 overflow-visible lg:left-[-152px] lg:scale-x-100'
+          className='absolute top-3.5 left-[-152px] hidden overflow-visible lg:block'
         >
           {/* straight down from the ring, 46px clear of the nav's edge, and
               only bends towards the text once it is below the nav */}
           <path d='M20 170 C110 170 151 150 151 90 L151 14' />
           <path d='M146.5 20 L151 14 L155.5 20' />
         </svg>
-        <span className='absolute top-[184px] left-[140px] -translate-y-1/2 whitespace-nowrap text-xs font-bold lg:right-[140px] lg:left-auto'>
+        <svg
+          width='44'
+          height='12'
+          viewBox='0 0 44 12'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='1.25'
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          className='absolute top-[-6px] left-[28px] overflow-visible lg:hidden'
+        >
+          <path d='M44 9 C30 9 16 6 2 6' />
+          <path d='M7.5 1.5 L2 6 L7.5 10.5' />
+        </svg>
+        <span className='absolute top-0 left-[80px] -translate-y-1/2 whitespace-nowrap text-xs font-bold lg:top-[184px] lg:right-[140px] lg:left-auto'>
           {copy.theme.hint}
         </span>
       </div>
