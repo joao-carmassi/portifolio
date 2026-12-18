@@ -71,6 +71,14 @@
       "cursor": "Conoce al Dr. Jean"
     },
     "8": {
+      "title": "Restaurante Sabor com Arte",
+      "description": "Restaurante especializado en trucha en São Bento do Sapucaí (Brasil), frente a la Pedra do Baú — platos a la carta, bufé libre los fines de semana y pedidos por WhatsApp.",
+      "url": "https://restaurantesaborcomarte.com.br",
+      "image": "/clients/sabor-com-arte.webp",
+      "longDescription": "Sitio del Restaurante Sabor com Arte, en Paiol Grande, São Bento do Sapucaí, conocido por su trucha flambeada y su vista a la Pedra do Baú. La carta completa, de 16 páginas, se abre directo en el navegador, en el celular o en la computadora, y los pedidos van a WhatsApp. Reúne además testimonios, preguntas frecuentes, mapa, un blog con 21 artículos sobre la ciudad y la cocina de la sierra, y páginas de la Pousada Riacho Doce y de la artesanía Paiol das Artes. Hecho en Astro con React, Tailwind y GSAP, guarda textos y horarios en archivos de contenido fáciles de actualizar.",
+      "cursor": "Mira la carta"
+    },
+    "9": {
       "title": "Loja do VRF",
       "description": "E-commerce especializado en piezas y componentes originales para sistemas VRF de aire acondicionado — atendiendo a profesionales de HVAC en todo Brasil.",
       "url": "https://lojadovrf.com.br",

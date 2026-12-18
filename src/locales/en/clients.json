@@ -71,6 +71,14 @@
       "cursor": "Meet Dr. Jean"
     },
     "8": {
+      "title": "Restaurante Sabor com Arte",
+      "description": "Trout restaurant in São Bento do Sapucaí (Brazil), facing Pedra do Baú — à la carte dishes, a weekend buffet and orders over WhatsApp.",
+      "url": "https://restaurantesaborcomarte.com.br",
+      "image": "/clients/sabor-com-arte.webp",
+      "longDescription": "Website for Restaurante Sabor com Arte, in Paiol Grande, São Bento do Sapucaí, known for its flambéed trout and its view of Pedra do Baú. The full 16-page menu opens right in the browser, on a phone or a computer, and orders go to WhatsApp. It also gathers testimonials, an FAQ, a map, a blog with 21 articles on the town and its mountain cooking, and pages for the Pousada Riacho Doce guesthouse and the Paiol das Artes craft shop. Built with Astro, React, Tailwind and GSAP, it keeps copy and opening hours in content files that are easy to update.",
+      "cursor": "See the menu"
+    },
+    "9": {
       "title": "Loja do VRF",
       "description": "Specialized e-commerce for original VRF (Variable Refrigerant Flow) parts and components — serving HVAC professionals nationwide.",
       "url": "https://lojadovrf.com.br",

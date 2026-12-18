@@ -71,6 +71,14 @@
       "cursor": "Conheça o Dr. Jean"
     },
     "8": {
+      "title": "Restaurante Sabor com Arte",
+      "description": "Restaurante especializado em truta em São Bento do Sapucaí, de frente para a Pedra do Baú — pratos à la carte, buffet livre nos fins de semana e pedidos pelo WhatsApp.",
+      "url": "https://restaurantesaborcomarte.com.br",
+      "image": "/clients/sabor-com-arte.webp",
+      "longDescription": "Site do Restaurante Sabor com Arte, no Paiol Grande, em São Bento do Sapucaí, conhecido pela Truta Flambada e pela vista da Pedra do Baú. O cardápio completo, de 16 páginas, abre direto no navegador, no celular ou no computador, e os pedidos vão para o WhatsApp. Reúne ainda depoimentos, perguntas frequentes, mapa, um blog com 21 artigos sobre a cidade e a culinária da serra e páginas da Pousada Riacho Doce e do artesanato Paiol das Artes. Feito em Astro com React, Tailwind e GSAP, tem textos e horários em arquivos de conteúdo, fáceis de atualizar.",
+      "cursor": "Veja o cardápio"
+    },
+    "9": {
       "title": "Loja do VRF",
       "description": "E-commerce especializado em peças e componentes originais para sistemas VRF de ar condicionado — atendendo profissionais de HVAC em todo o Brasil.",
       "url": "https://lojadovrf.com.br",
