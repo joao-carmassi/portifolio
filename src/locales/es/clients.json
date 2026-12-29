@@ -85,6 +85,14 @@
       "image": "/clients/vrf.webp",
       "longDescription": "E-commerce especializado en piezas nuevas y originales para sistemas de aire acondicionado VRF, con un catálogo de unos 430 productos de las marcas Daikin, Samsung, Mitsubishi, Toshiba, LG, Midea, Gree, Hitachi, GMCC y Montreal. Cubre compresores, placas, sensores, válvulas de expansión, bombas de drenaje, automatización y equipos de diagnóstico, con navegación por categoría y por fabricante y SKU propio por pieza. Envío gratis a todo Brasil, 7% de descuento en PIX y hasta 12 cuotas, además de soporte por WhatsApp con especialistas técnicos en VRF y una sección de manuales Toshiba y Midea.",
       "cursor": "Abre la tienda"
+    },
+    "10": {
+      "title": "Carmassi Studio",
+      "description": "Estudio de creación de sitios, SEO y apps front-end en São Bento do Sapucaí (Brasil) — sitios a medida para posadas, restaurantes, profesionales, agencias y startups.",
+      "url": "https://studio.joaocarmassi.com",
+      "image": "/clients/carmassi-studio.webp",
+      "longDescription": "El sitio de mi estudio, Carmassi Studio, en portugués, inglés y español, con tema claro y oscuro. Cada servicio — desarrollo web, SEO y apps front-end — tiene su propia página con síntomas, entregables en videos animados generados con Remotion, proceso, comparación con freelancer y agencia, casos y preguntas frecuentes. Reúne nueve casos con página propia, blog, página sobre mí y formulario de contacto. Hecho en Astro con React, Tailwind, shadcn/ui y GSAP, con imágenes AVIF, SEO técnico completo (sitemap, JSON-LD, llms.txt) y deploy en GitHub Pages.",
+      "cursor": "Conoce el estudio"
     }
   }
 }

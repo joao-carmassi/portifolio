@@ -47,6 +47,7 @@ const themes: Record<string, { bg: string; fg: string }> = {
   '/clients/jean.webp': { bg: '#fffceb', fg: '#8c6937' },
   '/clients/sabor-com-arte.webp': { bg: '#fcfaf3', fg: '#d76f04' },
   '/clients/vrf.webp': { bg: '#010a6a', fg: '#8fd0ff' },
+  '/clients/carmassi-studio.webp': { bg: '#f6f8f1', fg: '#4e6a0b' },
 };
 
 const getHost = (url: string): string => {
